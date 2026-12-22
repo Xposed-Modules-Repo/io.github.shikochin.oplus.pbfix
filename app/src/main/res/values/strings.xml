@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Oplus 预测性返回修复</string>
+    <string name="module_description">ColorOS 17.0.1+ 预测性返回修复：让 SystemUI 重新向 app 下发
+        BackEvent.progress</string>
+</resources>
