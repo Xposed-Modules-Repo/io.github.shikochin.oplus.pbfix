@@ -1,37 +1,27 @@
-# OplusPredictiveBackFix
+# Oplus Predictive Back Fix
 
-ColorOS 17.0.1+（Android 17）上 `BackEvent.progress` 恒为 `0.0` 的修复模块。
+修复 ColorOS 17.0.1+（Android 17）上应用预测性返回手势的 `BackEvent.progress` 始终为 `0.0` 的模块。
 
-## 原理
+## 功能原理
 
-SystemUI 的 `BackAnimationController.dispatchOnBackProgressed()` 只在
+受影响的 ColorOS SystemUI 会认为应用能够自行计算返回手势进度，但实际触摸事件不会送到应用窗口，导致跟手动画停在起点。本模块在 `com.android.systemui` 中将 `BackAnimationController.isAppProgressGenerationAllowed()` 设为 `false`，让 SystemUI 使用自己的 `BackTouchTracker` 重新下发进度。
 
-```
-shouldDispatchToAnimator() || mBackNavigationInfo == null || !isAppProgressGenerationAllowed()
-```
+## 兼容性
 
-成立时才把进度回调给 app。受影响的系统上 `BackNavigationInfo#isAppProgressGenerationAllowed()`
-返回 `true`（认为 app 会自己用触摸事件算进度），但返回手势的触摸事件并不会送到 app 窗口，
-于是 progress 一直是 0，miuix / androidx 的跟手动画全部静止。
+- Android 17 / ColorOS 17.0.1 / 17.0.2，其他版本未经验证
+- LSPosed 2.x 或支持 libxposed API 102 的框架
+- 只对 `com.android.systemui` 生效
 
-本模块把 `isAppProgressGenerationAllowed()` 强制为 `false`，让 SystemUI 用自己
-`BackTouchTracker` 的进度重新下发，全局生效。
+这是针对特定 ColorOS 构建版本的修复。启用前请保留禁用模块和恢复 SystemUI 的方式。
 
-## API 102 与静态作用域
+## 安装
 
-本模块使用 `io.github.libxposed:api:102.0.0`。Java 入口位于 `META-INF/xposed/java_init.list`，静态作用域位于 `META-INF/xposed/scope.list`，并通过 `module.prop` 声明 `staticScope=true`。作用域固定为 `com.android.systemui`。
+1. 从 GitHub Releases 下载 APK 并安装。
+2. 在 LSPosed 中启用模块。
+3. 保持默认的 `com.android.systemui` 作用域。
+4. 重启 SystemUI 或重启设备。
+5. 在支持预测性返回的应用中测试边缘返回动画。
 
-## 作用域
+## 许可证
 
-只需要 **系统界面（com.android.systemui）**，不需要给任何 app 加作用域。
-
-## 构建
-
-```bash
-JAVA_HOME=<JDK 21> ANDROID_HOME=~/Library/Android/sdk \
-  ./gradlew :app:assembleRelease \
-  -PstoreFile=$HOME/shikochin-release.jks \
-  -PstorePassword=*** -PkeyAlias=shikochin -PkeyPassword=***
-```
-
-注意：建议使用 JDK 21。若 Android Gradle Plugin 在本机的 `JdkImageTransform` 阶段失败，请检查 Android SDK 平台组件与 JDK 安装。
+Apache License 2.0，详见 [LICENSE](LICENSE)。

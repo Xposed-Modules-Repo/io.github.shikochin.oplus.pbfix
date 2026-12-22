@@ -1,4 +1,4 @@
-package dev.shiko.oplus.pbfix;
+package io.github.shikochin.oplus.pbfix;
 
 import io.github.libxposed.api.XposedModule;
 import java.lang.reflect.Method;

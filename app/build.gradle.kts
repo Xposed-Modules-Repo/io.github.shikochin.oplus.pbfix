@@ -11,12 +11,12 @@ val releaseKeyAlias = providers.gradleProperty("keyAlias").orNull
 val releaseKeyPassword = providers.gradleProperty("keyPassword").orNull
 
 android {
-    namespace = "dev.shiko.oplus.pbfix"
+    namespace = "io.github.shikochin.oplus.pbfix"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "dev.shiko.oplus.pbfix"
-        minSdk = 37
+        applicationId = "io.github.shikochin.oplus.pbfix"
+        minSdk = 29
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
